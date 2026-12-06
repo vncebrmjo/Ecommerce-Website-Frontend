@@ -7,10 +7,11 @@ import { ProductResponseModel } from '../../../core/models/product.model';
 const mockProduct: ProductResponseModel = {
   id: 1,
   productName: 'Wireless Mouse',
-  description: 'Ergonomic 2.4GHz wireless mouse',
+  productDescription: 'Ergonomic 2.4GHz wireless mouse',
   sku: 'WM-2024-BLK',
   price: 24.99,
   stockQuantity: 150,
+  imageUrl: "https://your-image-host.example/product.jpg",
   isActive: true,
   productCategoryId: 3,
   productCategoryName: 'Peripherals',

@@ -4,5 +4,6 @@ export const environment: Environment = {
   production: false,
   apiUrl: 'http://localhost:5038/api',
   apiTimeout: 30000,
-  enableLogging: true
+  enableLogging: true,
+  cloudinary: { cloudName: 'lrxyhr0l', uploadPreset: 'products_development' },
 };

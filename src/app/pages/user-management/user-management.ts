@@ -8,8 +8,13 @@ import { ProductCategoryService } from '../../core/services/product-category.ser
 import { UserResponseModel } from '../../core/models/auth.model';
 import { ProductCategoryResponseModel } from '../../core/models/product-category.model';
 import { userManagementNavLinks, NavLink } from './user-management.constants';
+import { ProductService } from '../../core/services/product.service';
+import { CloudinaryService } from '../../core/services/cloudinary.service';
+import { ProductRequestModel } from '../../core/models/product.model';
 
 const ALL_ROLES = ['SuperAdmin', 'Admin', 'Merchant', 'Customer'];
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-user-management',
@@ -47,8 +52,6 @@ export class UserManagement {
   readonly editingCategory         = signal<ProductCategoryResponseModel | null>(null);
   readonly deleteConfirmCategoryId = signal<number | null>(null);
   readonly isSavingCategory        = signal(false);
-
-  
 
   readonly categoryForm = this.fb.group({
     productCategoryName: ['', [
@@ -90,11 +93,32 @@ export class UserManagement {
   
   readonly navLinks: NavLink[] = userManagementNavLinks;
 
-
   readonly isRoleFilterOpen = signal(false);
   
   readonly openRoleDropdownId = signal<number | null>(null);
 
+  private readonly productService    = inject(ProductService);
+private readonly cloudinaryService = inject(CloudinaryService);
+
+// Add feature menu + product modal state
+readonly isFeatureMenuOpen   = signal(false);
+readonly isProductModalOpen  = signal(false);
+readonly isSavingProduct     = signal(false);
+readonly isUploadingImage    = signal(false);
+readonly productError        = signal<string | null>(null);
+readonly productImageUrl     = signal<string | null>(null);
+
+readonly merchants = computed(() => this.users().filter((u) => u.role === 'Merchant'));
+
+readonly productForm = this.fb.group({
+  productName:        ['', [Validators.required, Validators.maxLength(100)]],
+  productDescription: ['', [Validators.maxLength(500)]],
+  sku:                ['', [Validators.required, Validators.maxLength(50)]],
+  price:              [null as number | null, [Validators.required, Validators.min(0.01), Validators.max(1_000_000)]],
+  stockQuantity:      [0, [Validators.required, Validators.min(0), Validators.pattern(/^\d+$/)]],
+  productCategoryId:  [null as number | null, [Validators.required]],
+  merchantId:         [null as number | null],
+});
 
   constructor() {
     this.loadUsers();
@@ -321,6 +345,87 @@ export class UserManagement {
       },
     });
   }
+
+  openProductModal(): void {
+  this.isFeatureMenuOpen.set(false);
+  this.productError.set(null);
+  this.productImageUrl.set(null);
+  this.productForm.reset({ stockQuantity: 0 });
+  this.isProductModalOpen.set(true);
+  this.loadCategories(); // fills the category dropdown
+}
+
+closeProductModal(): void {
+  this.isProductModalOpen.set(false);
+  this.productError.set(null);
+  this.productImageUrl.set(null);
+  this.productForm.reset({ stockQuantity: 0 });
+}
+
+onImageSelected(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  const file  = input.files?.[0];
+  input.value = ''; // lets the user pick the same file again
+  if (!file) return;
+
+  if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
+    this.productError.set('Only JPG, PNG or WebP images are allowed.');
+    return;
+  }
+  if (file.size > MAX_IMAGE_BYTES) {
+    this.productError.set('Image must be 5 MB or smaller.');
+    return;
+  }
+
+  this.productError.set(null);
+  this.isUploadingImage.set(true);
+
+  this.cloudinaryService.uploadImage(file).subscribe({
+    next: (url) => {
+      this.productImageUrl.set(url);
+      this.isUploadingImage.set(false);
+    },
+    error: (err) => {
+      this.isUploadingImage.set(false);
+      this.productError.set(this.errorService.getErrorMessage(err));
+    },
+  });
+}
+
+removeProductImage(): void {
+  this.productImageUrl.set(null);
+}
+
+saveProduct(): void {
+  if (this.productForm.invalid || this.isSavingProduct() || this.isUploadingImage()) return;
+
+  this.isSavingProduct.set(true);
+  this.productError.set(null);
+
+  const v = this.productForm.getRawValue();
+  const payload: ProductRequestModel = {
+    productName:        v.productName!.trim(),
+    productDescription: (v.productDescription ?? '').trim(),
+    sku:                v.sku!.trim(),
+    price:              v.price!,
+    stockQuantity:      v.stockQuantity!,
+    productCategoryId:  v.productCategoryId!,
+    merchantId:         v.merchantId,          // null = platform-owned
+    imageUrl:           this.productImageUrl(), // null = frontend shows placeholder
+  };
+
+  this.productService.createProduct(payload).subscribe({
+    next: (saved) => {
+      this.isSavingProduct.set(false);
+      this.closeProductModal();
+      this.showSuccess(`"${saved.productName}" created.`);
+    },
+    error: (err) => {
+      this.isSavingProduct.set(false);
+      this.productError.set(this.errorService.getErrorMessage(err));
+    },
+  });
+}
 
   private showSuccess(msg: string): void {
     this.successMessage.set(msg);

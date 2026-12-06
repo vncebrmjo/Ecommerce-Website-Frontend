@@ -4,5 +4,6 @@ export const environment: Environment = {
   production: true,
   apiUrl: 'https://ecommerce-website-backend-production.onrender.com/api',
   apiTimeout: 30000,
-  enableLogging: false
+  enableLogging: false,
+  cloudinary: { cloudName: '', uploadPreset: '' },
 };
