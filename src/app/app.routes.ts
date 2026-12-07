@@ -7,7 +7,7 @@ export const routes: Routes = [
     loadComponent: () => 
       import('./pages/landing-page/landing-page')
         .then(m => m.LandingPage ),
-    title: 'Landing Page'
+    title: 'Ecommerce Website'
     },
     {
     path: 'login',

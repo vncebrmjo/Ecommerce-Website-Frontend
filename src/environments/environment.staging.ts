@@ -4,5 +4,6 @@ export const environment: Environment = {
   production: true,
   apiUrl: '',
   apiTimeout: 30000,
-  enableLogging: true
+  enableLogging: true,
+  cloudinary: { cloudName: '', uploadPreset: '' },
 };

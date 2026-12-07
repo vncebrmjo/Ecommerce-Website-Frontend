@@ -4,4 +4,9 @@ export interface Environment {
     readonly apiTimeout: number;
     readonly enableLogging: boolean;
 
+    readonly cloudinary: {
+        readonly cloudName: string;
+        readonly uploadPreset: string;
+    };
 }
+
