@@ -524,7 +524,7 @@
           role="menuitem"
           (click)="navigateTo(link.path)"
           class="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700
-                hover:bg-slate-50 hover:text-indigo-600 transition-colors
+                hover:bg-slate-50 hover:text-indigo-600 transition-colors cursor-pointer
                 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset
                 focus-visible:ring-indigo-500"
         >
@@ -539,7 +539,7 @@
     class="w-full text-left px-4 py-2.5 text-xs font-semibold text-red-500
           hover:bg-red-50 hover:text-red-600 transition-colors
           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset
-          focus-visible:ring-red-500"
+          focus-visible:ring-red-500 cursor-pointer"
   >
     Sign out
   </button>
@@ -611,6 +611,7 @@
               focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/10 transition"
       />
     </div>
+    
     <!-- Add feature dropdown -->
 <div class="relative">
   <button
@@ -618,10 +619,14 @@
     (click)="isFeatureMenuOpen.set(!isFeatureMenuOpen())"
     [attr.aria-expanded]="isFeatureMenuOpen()"
     aria-haspopup="true"
-    class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white
-          bg-indigo-600 rounded-lg hover:bg-indigo-500 transition
-          cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+    class="flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-white
+      bg-indigo-600 border border-transparent rounded-xl hover:bg-indigo-500 transition
+      cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
   >
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5.5 h-5.5">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+  </svg>
+
     Add feature
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
       class="w-4 h-4" aria-hidden="true">
@@ -636,45 +641,24 @@
       role="menu"
       aria-label="Add feature options"
       class="absolute left-0 mt-1 w-44 z-20 bg-white border border-slate-200
-            rounded-xl shadow-lg overflow-hidden"
+            rounded-xl shadow-lg overflow-hidden "
     >
-      <button
-        type="button"
-        role="menuitem"
-        (click)="isFeatureMenuOpen.set(false); openCategoryModal()"
-        class="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700
-              hover:bg-slate-50 hover:text-indigo-600 transition-colors
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
-      >
-        Product category
-      </button>
-      <button
-        type="button"
-        role="menuitem"
-        (click)="openProductModal()"
-        class="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700
-              hover:bg-slate-50 hover:text-indigo-600 transition-colors
-              focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
-      >
-        Product
-      </button>
+      @for (feature of addFeatures; track feature.id) {
+        <button
+          type="button"
+          role="menuitem"
+          (click)="selectFeature(feature.id)"
+          class="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700 cursor-pointer
+                hover:bg-slate-50 hover:text-indigo-600 transition-colors
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500"
+        >
+          {{ feature.label }}
+        </button>
+      }
     </div>
   }
 </div>
-    
-    <!-- <button
-      (click)="openCategoryModal()"
-      class="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-white
-            bg-indigo-600 rounded-lg hover:bg-indigo-500 transition
-            cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
-      aria-label="Manage product categories"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
-        class="w-3.5 h-3.5" aria-hidden="true">
-        <path d="M10.362 1.093a.75.75 0 00-.724 0L2.523 5.018 10 9.143l7.477-4.125-7.115-3.925zM18 6.443l-7.25 4v8.25l6.862-3.786A.75.75 0 0018 14.25V6.443zm-8.75 12.25v-8.25l-7.25-4v7.807a.75.75 0 00.388.657l6.862 3.786z"/>
-      </svg>
-      Categories
-    </button> -->
+
     <label for="roleFilter" class="sr-only">Filter by role</label>
     <div class="relative">
   <button
@@ -688,9 +672,7 @@
   >
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5">
   <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-</svg>
-
-
+  </svg>
 
     {{ filterRole() === 'All' ? 'All roles' : filterRole() }}
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"
@@ -707,7 +689,7 @@
       aria-hidden="true"
     ></div>
 
-    <!-- Dropdown -->
+    <!-- Roles Dropdown -->
     <div
       role="menu"
       aria-label="Role filter options"
@@ -727,7 +709,7 @@
         <button
           role="menuitem"
           (click)="filterRole.set(role); isRoleFilterOpen.set(false)"
-          [class]="'w-full text-left px-4 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 '
+          [class]="'w-full text-left px-4 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset cursor-pointer focus-visible:ring-indigo-500  '
             + (filterRole() === role ? 'text-indigo-600 bg-indigo-50' : 'text-slate-700 hover:bg-slate-50 hover:text-indigo-600')"
         >
           {{ role }}
@@ -736,7 +718,7 @@
     </div>
   }
 </div>
-
+    <!-- Refresh Button -->
     <button
       (click)="loadUsers()"
       aria-label="Refresh"

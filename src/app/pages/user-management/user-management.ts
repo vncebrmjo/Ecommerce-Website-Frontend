@@ -7,14 +7,10 @@ import { ApiErrorResponseService } from '../../core/services/api/api-error-respo
 import { ProductCategoryService } from '../../core/services/product-category.service';
 import { UserResponseModel } from '../../core/models/auth.model';
 import { ProductCategoryResponseModel } from '../../core/models/product-category.model';
-import { userManagementNavLinks, NavLink } from './user-management.constants';
+import { userManagementNavLinks, NavLink, ADD_FEATURES, AddFeatureId, ALL_ROLES, ALLOWED_IMAGE_TYPES, MAX_IMAGE_BYTES} from './user-management.constants';
 import { ProductService } from '../../core/services/product.service';
 import { CloudinaryService } from '../../core/services/cloudinary.service';
 import { ProductRequestModel } from '../../core/models/product.model';
-
-const ALL_ROLES = ['SuperAdmin', 'Admin', 'Merchant', 'Customer'];
-const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-user-management',
@@ -29,6 +25,13 @@ export class UserManagement {
   private readonly categoryService = inject(ProductCategoryService);
   private readonly fb              = inject(FormBuilder);
   private readonly router          = inject(Router);
+  private readonly productService    = inject(ProductService);
+  private readonly cloudinaryService = inject(CloudinaryService);
+
+  private readonly featureActions: Record<AddFeatureId, () => void> = {
+    category: () => this.openCategoryModal(),
+    product:  () => this.openProductModal(),
+  };
 
   readonly currentUser  = this.authService.currentUser;
   readonly isSuperAdmin = this.authService.isSuperAdmin;
@@ -97,9 +100,6 @@ export class UserManagement {
   
   readonly openRoleDropdownId = signal<number | null>(null);
 
-  private readonly productService    = inject(ProductService);
-private readonly cloudinaryService = inject(CloudinaryService);
-
 // Add feature menu + product modal state
 readonly isFeatureMenuOpen   = signal(false);
 readonly isProductModalOpen  = signal(false);
@@ -110,6 +110,7 @@ readonly productImageUrl     = signal<string | null>(null);
 
 readonly merchants = computed(() => this.users().filter((u) => u.role === 'Merchant'));
 
+//product fields
 readonly productForm = this.fb.group({
   productName:        ['', [Validators.required, Validators.maxLength(100)]],
   productDescription: ['', [Validators.maxLength(500)]],
@@ -119,6 +120,8 @@ readonly productForm = this.fb.group({
   productCategoryId:  [null as number | null, [Validators.required]],
   merchantId:         [null as number | null],
 });
+
+  readonly addFeatures = ADD_FEATURES;
 
   constructor() {
     this.loadUsers();
@@ -425,6 +428,11 @@ saveProduct(): void {
       this.productError.set(this.errorService.getErrorMessage(err));
     },
   });
+}
+
+selectFeature(id: AddFeatureId): void {
+  this.isFeatureMenuOpen.set(false);
+  this.featureActions[id]();
 }
 
   private showSuccess(msg: string): void {
